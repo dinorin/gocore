@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # 1. Go API (Our Backend)
+  api:
+    build: .
+    container_name: gocore_api
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - cache
+    restart: always
+
+  # 2. Postgres Database (Lightweight Version)
+  db:
+    image: postgres:15-alpine
+    container_name: gocore_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-gocore_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: always
+
+  # 3. Redis Cache (Lightweight Version)
+  cache:
+    image: redis:7-alpine
+    container_name: gocore_redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+volumes:
+  postgres_data:
